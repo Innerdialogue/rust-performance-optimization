@@ -1,0 +1,8 @@
+[package]
+name = "perf_b_request_filter_before"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "perf_b_request_filter"

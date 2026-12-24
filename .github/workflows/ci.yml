@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate skill metadata
+        run: |
+          set -u
+          file="SKILL.md"
+          status=0
+          if [ ! -f "$file" ]; then
+            echo "MISSING $file"
+            status=1
+          elif [ "$(sed -n '1p' "$file" | tr -d '\r')" != "---" ]; then
+            echo "BAD     $file does not start with YAML frontmatter"
+            status=1
+          else
+            ok=1
+            for key in name description; do
+              if ! awk -v key="$key" '
+                NR == 1 { next }
+                /^---[[:space:]]*\r?$/ { exit }
+                index($0, key ":") == 1 {
+                  value = substr($0, length(key) + 2)
+                  gsub(/\r/, "", value)
+                  gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+                  if (value ~ /^".*"$/ || value ~ /^'"'"'.*'"'"'$/) value = substr(value, 2, length(value) - 2)
+                  gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+                  if (value != "") found = 1
+                  exit
+                }
+                END { exit found ? 0 : 1 }
+              ' "$file"; then
+                echo "BAD     $file has no non-empty $key: field"
+                ok=0
+              fi
+            done
+            if [ "$ok" -eq 1 ]; then echo "OK      $file"; else status=1; fi
+          fi
+          exit $status
+
+      - name: Print toolchain versions
+        run: |
+          rustc --version
+          cargo --version
+          rustdoc --version
+          if cargo clippy --version; then
+            echo "Clippy available: fixtures/verify.sh will run clippy checks"
+          else
+            echo "Clippy not installed: fixtures/verify.sh will SKIP clippy checks"
+          fi
+          if cargo fmt --version; then
+            echo "rustfmt available: fixtures/verify.sh will run fmt checks"
+          else
+            echo "rustfmt not installed: fixtures/verify.sh will SKIP fmt checks"
+          fi
+
+      - name: Verify rust-performance-optimization fixtures
+        run: sh fixtures/verify.sh
+
+      - name: Confirm no generated files remain
+        run: |
+          set -u
+          status=0
+          if find . -path ./.git -prune -o -name Cargo.lock -print | grep -q .; then
+            echo "BAD   Cargo.lock left behind"
+            find . -path ./.git -prune -o -name Cargo.lock -print
+            status=1
+          fi
+          if find . -path ./.git -prune -o -type d -name target -print | grep -q .; then
+            echo "BAD   target/ left behind"
+            status=1
+          fi
+          if [ "$status" -eq 0 ]; then echo "OK    no Cargo.lock or target/ left behind"; fi
+          exit $status

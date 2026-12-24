@@ -1,0 +1,8 @@
+[package]
+name = "perf_a_log_render_before"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "perf_a_log_render"

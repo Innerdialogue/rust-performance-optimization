@@ -1,0 +1,26 @@
+# rust-performance-optimization
+
+> Portable AI agent skill for optimising Rust and Cargo code measure-first in --release builds: lock the correctness contract, measure a baseline, fix one measured bottleneck at a time, and keep a change only when behaviour is unchanged and the measured work drops.
+
+Repository: https://github.com/Innerdialogue/rust-performance-optimization
+
+All links below are relative to the repository root, so this index works offline, in forks, and on GitHub.
+
+## Primary Skill
+
+- [SKILL.md](SKILL.md): Core workflow: lock the correctness contract, measure in `--release`, identify the bottleneck, fix one bottleneck at a time, verify, decide to keep or revert, guard against regression, plus anti-patterns, stop rules, and the verification checklist.
+
+## References
+
+- [measurement.md](references/measurement.md): Why to measure optimized code, establishing a baseline before editing, deterministic work metrics, careful use of wall-clock timing, and choosing a metric.
+- [bottleneck-patterns.md](references/bottleneck-patterns.md): High-leverage Rust bottleneck patterns: `format!` in hot loops, avoidable `.clone()`, scratch-buffer reuse, repeated reallocations, quadratic lookups, and patterns usually not worth it.
+- [verification-and-stop-rules.md](references/verification-and-stop-rules.md): Behaviour preservation, proving the reduction, Cargo gates after the final edit, regression guards, keep-or-revert decisions, anti-patterns, stop rules, and the report format.
+
+## Verification & Metadata
+
+- [README.md](README.md): Usage, install steps, prerequisites, fixture commands, CI, tested hosts, attribution, and licence.
+- [fixtures/verify.sh](fixtures/verify.sh): Verification runner for the three before/after fixture pairs, including test parity, --release budget gates, expected-fail checks, Clippy, and rustfmt checks.
+- [fixtures/README.md](fixtures/README.md): Individual fixture crates and the scenario each one illustrates.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): Read-only CI (`contents: read`) validating `SKILL.md` frontmatter and running `fixtures/verify.sh`.
+- [AGENTS.md](AGENTS.md): Instructions for coding agents editing this repository.
+- [LICENSE](LICENSE): MIT licence.

@@ -1,0 +1,8 @@
+[package]
+name = "perf_c_missing_skus_after"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "perf_c_missing_skus"
